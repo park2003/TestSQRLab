@@ -1,0 +1,504 @@
+% Repeated versus accumulated sensing.
+% Written as a continuation of "Derivation of Fockstate and squeezed state sensing protocol" (v33).
+% Equation numbers (1)--(150) refer to that derivation; equations of this section are numbered (R1), (R2), ...
+% Requires amsmath, amssymb.
+
+\section{Repeated versus accumulated signal}
+\label{sec:repeated}
+
+Every bound so far describes one sensing shot: the signal is injected for $t_{sig}$, the SDF splits the state, and the ancilla is read out once. In an experiment the shot is repeated, and the total exposure time can be spent in two different ways. This section asks which way is better, and how the answer changes with the noise. All single-shot results are taken from the previous sections; the only new ingredients are the bookkeeping for several shots and a few new symbols, which are defined in Sec.~\ref{sec:rep-defs} before they are used.
+
+%=============================================================================
+\subsection{New quantities}
+\label{sec:rep-defs}
+
+\paragraph{The force $\kappa$.} In Sec.~III.C the laser drags the wavepacket at a constant rate: in eq.~(66) the drive history is $\beta/t$ per unit time. We call this rate the force,
+\begin{equation}
+\label{eq:R-kappa}
+    \kappa \equiv \frac{b}{t_{sig}} ,
+    \qquad\text{so that}\qquad
+    b = \kappa\, t_{sig}.
+\end{equation}
+The force is fixed by the physics we want to measure; the exposure time is our choice. A longer exposure of the same force gives a larger target signal $b$. This is why $\kappa$, and not $b$, is the quantity that two protocols with different exposure times have in common.
+
+\paragraph{The two protocols.} We have a total exposure time $T$ and divide it into $m$ rounds of length $t_{sig} = T/m$.
+\begin{itemize}
+    \item \textbf{Protocol A (repeated).} Inject the signal for $t_{sig}$, apply the SDF, read out the ancilla, then re-cool the motion and re-prepare $\hat{S}(r)\ket{n}$ and $\ket{\uparrow}$. Repeat $m$ times. Each round collects the target signal $b = \kappa t_{sig}$.
+    \item \textbf{Protocol B (accumulated).} Inject the signal for the whole time $T = m\,t_{sig}$ without interruption, then apply the SDF and read out once. This single shot collects the target signal $M \equiv \kappa T = m b$.
+\end{itemize}
+Without noise both protocols collect the same total displacement $M$; they differ in whether it is read out in pieces or all at once.
+
+\paragraph{The drift factor $f$.} The bracket that appears in eq.~(74) is the ratio of the achieved displacement $\tilde{\beta}$ of eq.~(66) to the target $\beta$. We give it a name:
+\begin{equation}
+\label{eq:R-f}
+    f(y) \equiv \frac{2}{y}\left(1 - e^{-y/2}\right),
+    \qquad
+    \tilde{\beta} = \beta\, f(\Gamma t_{sig}),
+    \qquad
+    f(y) = 1 - \frac{y}{4} + \frac{y^2}{24} - \dots
+\end{equation}
+For $y \ll 1$, $f \approx 1$: the full signal is collected. For $y \gg 1$, $f \approx 2/y$: the displacement saturates at $2\kappa/\Gamma$, because the bath drags the wavepacket back as fast as the laser pushes it.
+
+\paragraph{The best noiseless bound $\mathrm{QCRB}_0$.} Eq.~(33) depends on the readout $a$. At the optimal readout $a_{opt}$ of eq.~(80), it takes its smallest value, which we call
+\begin{equation}
+\label{eq:R-Q0}
+    \mathrm{QCRB}_0(n, r) \equiv \min_a \mathrm{QCRB}(a) = \frac{e^{y_{opt}}}{4 e^{2r}\,y_{opt}\,[L_n(y_{opt})]^2},
+\end{equation}
+obtained by inserting $4a^2e^{-2r} = y_{opt}$ (the largest root of eq.~(79)) into eq.~(33). It is the error of one noiseless shot with target signal $b$, in units of $b^2$. Without squeezing:
+\begin{center}
+\begin{tabular}{c c c c c c}
+\hline
+$n$ & 0 & 1 & 2 & 3 & 5 \\
+$y_{opt}$ & 1.000 & 3.732 & 7.056 & 10.573 & 17.863 \\
+$V$ at $y_{opt}$, $e^{-y/2}L_n(y)$ & $+0.607$ & $-0.423$ & $+0.346$ & $-0.304$ & $-0.256$ \\
+$\mathrm{QCRB}_0(n, 0)$ & 0.6796 & 0.3748 & 0.2960 & 0.2564 & 0.2135 \\
+\hline
+\end{tabular}
+\end{center}
+For $n = 0$ this is $e/4$, eq.~(18) at $a = 1/2$; for $n = 1$, $y_{opt} = 2 + \sqrt{3}$ exactly.
+
+\paragraph{Noise per round and in total.} We write
+\begin{equation}
+\label{eq:R-xY}
+    x \equiv \Gamma t_{sig} \quad \text{(noise of one round)},
+    \qquad
+    Y \equiv \Gamma T = m x \quad \text{(noise of the whole budget)}.
+\end{equation}
+
+\paragraph{The comparison ratio $R(m)$.} Both protocols estimate the same $\kappa$. We compare their bounds on $\kappa$ through
+\begin{equation}
+\label{eq:R-R}
+    R(m) \equiv \frac{\mathrm{QCRB}_A(\kappa)}{\mathrm{QCRB}_B(\kappa)},
+\end{equation}
+so $R > 1$ means that the accumulated protocol B is better, and $R < 1$ that repetition is better.
+
+%=============================================================================
+\subsection{Fisher information of several rounds}
+\label{sec:rep-additive}
+
+The QFI of one round is eq.~(9), computed from the $2\times2$ spin state $\rho$ of that round. Protocol A produces $m$ independent copies, $\rho^{\otimes m} = \rho\otimes\rho\otimes\cdots\otimes\rho$, because every round starts from a freshly prepared state. Its QFI is
+\begin{equation}
+\label{eq:R-additive}
+    \mathrm{QFI}\big[\rho^{\otimes m}\big] = m\,\mathrm{QFI}[\rho].
+\end{equation}
+
+\paragraph{Why.} The QFI can be written as $\mathrm{QFI} = \mathrm{Tr}[\rho\hat{L}^2]$, where the symmetric logarithmic derivative $\hat{L}$ is the operator defined by $\partial_b\rho = \tfrac{1}{2}(\rho\hat{L} + \hat{L}\rho)$. In the eigenbasis of $\rho$ this definition gives $\langle v_i\vert\hat{L}\vert v_j\rangle = 2\langle v_i\vert\partial_b\rho\vert v_j\rangle/(\lambda_i + \lambda_j)$, and $\mathrm{Tr}[\rho\hat{L}^2]$ reproduces eq.~(9). For the product state, the derivative acts on one copy at a time, so $\hat{L} = \hat{L}_1 + \hat{L}_2 + \dots + \hat{L}_m$, with $\hat{L}_i$ acting on copy $i$ only. Then
+\begin{equation*}
+    \mathrm{Tr}\big[\rho^{\otimes m}\hat{L}^2\big] = \sum_i \mathrm{Tr}[\rho\hat{L}_i^2] + \sum_{i\neq j}\mathrm{Tr}[\rho\hat{L}_i]\,\mathrm{Tr}[\rho\hat{L}_j].
+\end{equation*}
+Each cross term vanishes: taking the trace of the definition of $\hat{L}$ gives $\mathrm{Tr}[\rho\hat{L}] = \mathrm{Tr}[\partial_b\rho] = \partial_b\mathrm{Tr}[\rho] = 0$, because the trace of a density matrix is always $1$. The remaining sum is $m$ copies of the single-round QFI. A direct numerical check, diagonalising the $2^m$-dimensional product state, gives $\mathrm{QFI}_5 = 6.365599 = 5\times1.273120$ ($n = 3$, $b = 0.1$, $\Gamma_\phi t_{sig} = 2.5$).
+
+The bound of protocol A is therefore $\mathrm{QCRB}_A = 1/(m\,\mathrm{QFI}_{\text{round}})$, and that of protocol B is $\mathrm{QCRB}_B = 1/\mathrm{QFI}_{\text{one long shot}}$.
+
+%=============================================================================
+\subsection{QFI of one shot as a function of its length}
+\label{sec:rep-FT}
+
+To compare the protocols we need the QFI of one shot of arbitrary length $T$, with respect to $\kappa$.
+
+\paragraph{Step 1: the QFI with respect to $b$.} Eq.~(74) is the bound for a shot of length $t_{sig}$ under amplitude damping. Inverting it and replacing $t_{sig}$ by $T$,
+\begin{equation}
+\label{eq:R-QFIb}
+    \mathrm{QFI}_b(T) = 16a^2\,f(\Gamma T)^2\,V_{open}(a, T)^2,
+    \qquad
+    V_{open}(a, T) = e^{-2a^2(1 - e^{-\Gamma T} + e^{-\Gamma T - 2r})}L_n\!\left(4a^2e^{-\Gamma T - 2r}\right),
+\end{equation}
+where $V_{open}$ is eq.~(73). Two factors depend on $T$: the drift factor $f$, which reduces the phase lever arm $\partial_b\Phi = 4a f$ of eq.~(71), and the envelope $V_{open}$.
+
+\paragraph{Step 2: from $b$ to $\kappa$.} The QFI is quadratic in the derivative of the state (eq.~(9) contains $\vert\langle v_i\vert\partial\rho\vert v_j\rangle\vert^2$). With $b = \kappa T$, the chain rule gives $\partial_\kappa = T\,\partial_b$, hence
+\begin{equation}
+\label{eq:R-chain}
+    \mathrm{QFI}_\kappa(T) = T^2\,\mathrm{QFI}_b(T) = 16a^2\,T^2 f(\Gamma T)^2\,V_{open}(a, T)^2 .
+\end{equation}
+The factor $T^2$ is the lever arm: a longer shot turns the same force into a larger displacement.
+
+\paragraph{Step 3: when the envelope does not depend on $T$.} In two important cases $V_{open}$ equals the noiseless envelope $V$ of eq.~(8):
+\begin{itemize}
+    \item \textbf{Vacuum under amplitude damping} ($n = 0$, $r = 0$). The exponent of eq.~(73) is $-2a^2(1 - e^{-\Gamma T} + e^{-\Gamma T}) = -2a^2$ and $L_0 = 1$, so $V_{open} = e^{-2a^2}$ at every $T$: the coherent state stays coherent while it decays.
+    \item \textbf{Any Fock state under pure dephasing, for a weak force} (proved in Sec.~\ref{sec:rep-dephasing}). Here $\Gamma$ is replaced by $\Gamma_\phi$.
+\end{itemize}
+In these cases only $f$ depends on $T$. Since $16a^2V^2 = 1/\mathrm{QCRB}(a)$ by eq.~(17), eq.~\eqref{eq:R-chain} becomes $\mathrm{QFI}_\kappa(T) = T^2f(\Gamma T)^2/\mathrm{QCRB}(a)$. The optimal readout therefore does not depend on $T$, and at $a = a_{opt}$
+\begin{equation}
+\label{eq:R-FT}
+    \mathrm{QFI}_\kappa(T) = \frac{T^2\,f(\Gamma T)^2}{\mathrm{QCRB}_0(n, r)} .
+\end{equation}
+Equation~\eqref{eq:R-FT} is the single formula from which all results of Secs.~\ref{sec:rep-noiseless}--\ref{sec:rep-budget} follow. For Fock states under amplitude damping $V_{open}$ does depend on $T$; that case is treated in Sec.~\ref{sec:rep-fock-cooling}.
+
+\paragraph{Other noise channels in $f$.} The drift factor comes from the friction on the mean amplitude, $d\langle\hat{a}\rangle/dt = i\kappa - \tfrac{\Gamma}{2}\langle\hat{a}\rangle$, which is the differential form of eq.~(66). Heating and dephasing add their own friction. From $\tfrac{d}{dt}\langle\hat{a}\rangle = \langle\mathcal{L}^\dagger[\hat{a}]\rangle$ with $\mathcal{D}^\dagger[\hat{L}](\hat{a}) = \hat{L}^\dagger\hat{a}\hat{L} - \tfrac{1}{2}\{\hat{L}^\dagger\hat{L}, \hat{a}\}$, cooling gives $-\tfrac{\Gamma_c}{2}\hat{a}$, dephasing gives $-\tfrac{\Gamma_\phi}{2}\hat{a}$ (as stated before eq.~(126)), and heating gives $+\tfrac{\Gamma_h}{2}\hat{a}$: heating amplifies the mean while adding noise. The mean amplitude therefore decays at the combined rate
+\begin{equation}
+\label{eq:R-GammaL}
+    \Gamma_L \equiv \Gamma_\phi + \Gamma_c - \Gamma_h,
+    \qquad
+    \langle\hat{a}\rangle(T) = i\kappa T\,f(\Gamma_L T),
+\end{equation}
+for any initial state. We assume $\Gamma_L > 0$, i.e. that the displacement saturates; for net heating, $\Gamma_h > \Gamma_\phi + \Gamma_c$, the mean grows without bound and the saturation results below do not apply. Wherever eq.~\eqref{eq:R-FT} holds, $\Gamma$ stands for $\Gamma_L$.
+
+%=============================================================================
+\subsection{Without noise: $1/m$ against $1/m^2$}
+\label{sec:rep-noiseless}
+
+With $\Gamma = 0$, $f = 1$ and eq.~\eqref{eq:R-FT} gives $\mathrm{QFI}_\kappa(T) = T^2/\mathrm{QCRB}_0$. Protocol A has $m$ rounds of length $t_{sig}$ and protocol B one shot of length $m\,t_{sig}$:
+\begin{equation}
+\label{eq:R-noiseless}
+    \mathrm{QFI}_A = m\,\frac{t_{sig}^2}{\mathrm{QCRB}_0},
+    \qquad
+    \mathrm{QFI}_B = \frac{m^2t_{sig}^2}{\mathrm{QCRB}_0},
+    \qquad
+    R(m) = \frac{\mathrm{QFI}_B}{\mathrm{QFI}_A} = m .
+\end{equation}
+Expressed for the per-round signal $b$ (divide the $\kappa$-bounds by $t_{sig}^2$), $\mathrm{QCRB}_A = \mathrm{QCRB}_0/m$ and $\mathrm{QCRB}_B = \mathrm{QCRB}_0/m^2$. Protocol B accumulates the phase $\Phi = 4a\kappa T$ coherently, so its information grows as the square of the time; protocol A adds $m$ independent pieces of information, so its information grows linearly. The optimal readout $a_{opt}$ is the same for both, so B needs no re-tuning. The numerical engine reproduces eq.~\eqref{eq:R-noiseless} exactly ($m^2\mathrm{QCRB}_B/\mathrm{QCRB}_0 = 1.0000$ for $n = 0, 1, 3$ and $m = 2, 4, 8$).
+
+%=============================================================================
+\subsection{With noise: where the accumulated advantage peaks and ends}
+\label{sec:rep-leaky}
+
+\paragraph{The ratio.} Inserting eq.~\eqref{eq:R-FT} with $T = t_{sig}$ and $T = m\,t_{sig}$ into eq.~\eqref{eq:R-R},
+\begin{equation}
+\label{eq:R-Rleaky}
+    R(m) = \frac{m^2t_{sig}^2 f(mx)^2}{m\,t_{sig}^2 f(x)^2} = m\,\frac{f(mx)^2}{f(x)^2}.
+\end{equation}
+The factor $m$ is the noiseless advantage; the ratio of drift factors is the price paid for leaving the long shot in the bath.
+
+\paragraph{The scaling exponent $\nu$.} To see how fast protocol B still improves with $m$, define the local exponent $\nu$ by $\mathrm{QCRB}_B \propto m^{-\nu}$, i.e. $\nu \equiv -d\ln\mathrm{QCRB}_B/d\ln m$. Without noise $\nu = 2$. With $\mathrm{QCRB}_B \propto 1/[m^2f(mx)^2]$ and $y \equiv mx$ the total noise of the long shot,
+\begin{equation*}
+    \nu = 2 + 2\,\frac{y f'(y)}{f(y)},
+    \qquad
+    \ln f = \ln 2 - \ln y + \ln\!\left(1 - e^{-y/2}\right)
+    \;\Rightarrow\;
+    \frac{yf'}{f} = -1 + \frac{\tfrac{y}{2}e^{-y/2}}{1 - e^{-y/2}},
+\end{equation*}
+so
+\begin{equation}
+\label{eq:R-nu}
+    \nu(y) = \frac{y}{e^{y/2} - 1}.
+\end{equation}
+Near-quadratic scaling ($\nu \ge 1.85$) survives only while $y \le 0.3$; $\nu = 1.950$, $1.854$, $1.542$, $0.447$ at $y = 0.1$, $0.3$, $1$, $5$.
+
+\paragraph{The largest advantage.} At fixed $x$, eq.~\eqref{eq:R-Rleaky} is proportional to $y f(y)^2 = 4(1 - e^{-y/2})^2/y$. Its maximum, $d\ln R/dy = 0$, is where $\nu = 1$:
+\begin{equation*}
+    \frac{e^{-y/2}}{1 - e^{-y/2}} = \frac{1}{y}
+    \;\Longleftrightarrow\;
+    (1 + y^*)\,e^{-y^*/2} = 1 .
+\end{equation*}
+This transcendental equation has a closed solution. With $u = -(1 + y)/2$ it becomes $u\,e^u = -1/(2\sqrt{e})$, whose solutions are the Lambert function $u = W(-1/(2\sqrt{e}))$ (the inverse of $w \mapsto we^w$). The principal branch $W_0$ gives $u = -1/2$, the trivial $y = 0$; the lower branch $W_{-1}$ gives
+\begin{equation}
+\label{eq:R-ystar}
+    y^* = -2\,W_{-1}\!\left(-\frac{1}{2\sqrt{e}}\right) - 1 = 2.5129 .
+\end{equation}
+Using $1 - e^{-y^*/2} = y^*/(1 + y^*)$ in eq.~\eqref{eq:R-Rleaky},
+\begin{equation}
+\label{eq:R-Rmax}
+    R_{max} = \frac{4y^*}{(1 + y^*)^2}\,\frac{1}{x f(x)^2} = \frac{0.8145}{x f(x)^2} \approx \frac{0.81}{\Gamma t_{sig}},
+    \qquad
+    m^* = \frac{y^*}{\Gamma t_{sig}} .
+\end{equation}
+For $x = 0.01$, $0.05$, $0.2$: $R_{max} = 81.9$, $16.7$, $4.50$ at $m^* = 251$, $50$, $13$. The best accumulated shot always has total noise $\Gamma T \approx 2.5$, whatever $n$ and $r$.
+
+\paragraph{Where repetition takes over.} Setting $R(m) = 1$ in eq.~\eqref{eq:R-Rleaky} and taking square roots,
+\begin{equation}
+\label{eq:R-cross}
+    1 - e^{-mx/2} = c\sqrt{m},
+    \qquad
+    c \equiv 1 - e^{-x/2}.
+\end{equation}
+Call the first integer $m > 1$ at which repetition wins $m_\times$. For $m = 2$ the left side factorises, $1 - e^{-x} = c(1 + e^{-x/2})$, and $R(2) = (1 + e^{-x/2})^2/2 < 1$ when $e^{-x/2} < \sqrt{2} - 1$:
+\begin{equation}
+\label{eq:R-instant}
+    \Gamma t_{sig} \ge 2\ln(1 + \sqrt{2}) = 1.7627 \quad\Longrightarrow\quad m_\times = 2 .
+\end{equation}
+For shorter rounds, eq.~\eqref{eq:R-cross} has no closed solution. For large $m$, $e^{-mx/2} \to 0$ and $m \to 1/c^2$, which gives the estimate
+\begin{equation}
+\label{eq:R-mx}
+    m_\times \simeq \frac{1}{c^2} = \frac{4}{x^2 f(x)^2} \approx \frac{4}{(\Gamma t_{sig})^2}.
+\end{equation}
+Two to four Newton steps on $g(m) = 1 - e^{-mx/2} - c\sqrt{m}$ starting from this value give the exact root, and $m_\times$ is the next integer: $40\,201$, $1\,641$, $111$, $21$, $6$ at $x = 0.01$, $0.05$, $0.2$, $0.5$, $1$, identical to a brute-force search.
+
+%=============================================================================
+\subsection{Fixed total time: how many rounds?}
+\label{sec:rep-budget}
+
+Now fix the total time $T$ and the total signal $M = \kappa T$, and ask how many rounds to cut $T$ into.
+
+\paragraph{The bound on the total signal.} With $m$ rounds, each round has length $T/m$ and target signal $b = M/m$, and gives an estimate $\hat{b}_i$. The natural estimate of the total is $\hat{M} = \sum_i\hat{b}_i$, with variance $\sum_i\mathrm{Var}(\hat{b}_i) \ge m\,\mathrm{QCRB}_{round}$. Equivalently, with the chain rule of eq.~\eqref{eq:R-chain} for $b = M/m$, each round contributes $\mathrm{QFI}_b/m^2$ to the information on $M$, and eq.~\eqref{eq:R-additive} sums $m$ of them:
+\begin{equation}
+\label{eq:R-VarM}
+    \mathrm{Var}(M) \ge \frac{m^2}{\sum_{i=1}^m \mathrm{QFI}_{b,i}} = m\,\mathrm{QCRB}_{round}\!\left(\Gamma T/m,\ M/m\right),
+\end{equation}
+where $\mathrm{QFI}_{b,i}$ is the QFI of round $i$ with respect to its own signal $b$, and $\mathrm{QCRB}_{round}$ the corresponding single-round bound. $m = 1$ is the single long exposure. We always compare these absolute values; the ratio to the vacuum is not used, because the vacuum bound itself changes with the noise.
+
+\paragraph{Without noise} $\mathrm{QCRB}_{round} = \mathrm{QCRB}_0$ for every round length, so $\mathrm{Var}(M) = m\,\mathrm{QCRB}_0$ and one exposure is best.
+
+\paragraph{With noise}, where eq.~\eqref{eq:R-FT} applies, $\mathrm{QCRB}_{round} = \mathrm{QCRB}_0/f(Y/m)^2$, and
+\begin{equation}
+\label{eq:R-VarMm}
+    \mathrm{Var}(M; m) = \frac{m\,\mathrm{QCRB}_0}{f(Y/m)^2} = \frac{\mathrm{QCRB}_0\,Y^2}{4m\left(1 - e^{-Y/(2m)}\right)^2}.
+\end{equation}
+Minimising over $m$ is the same problem as eq.~\eqref{eq:R-ystar}, with $y = Y/m$ the noise of one round:
+\begin{equation}
+\label{eq:R-floor}
+    \mathrm{Var}(M)_{min} = \frac{(1 + y^*)^2}{4y^*}\,\Gamma T\,\mathrm{QCRB}_0(n, r) = 1.2277\,\Gamma T\,\mathrm{QCRB}_0(n, r),
+    \qquad
+    \Gamma t_{sig} = y^* \approx 2.5 .
+\end{equation}
+The best strategy is a hybrid: rounds long enough to collect most of the signal ($\Gamma t_{sig} \approx 2.5$), repeated as often as the budget allows. Example: $n = 5$, $\Gamma T = 20$. One exposure gives $\mathrm{QCRB}_0/f(20)^2 = 21.35$; eight rounds give $5.24$, a factor of $4.07$.
+
+\paragraph{When does dividing start to pay?} Two rounds beat one when $\mathrm{Var}(M;2) < \mathrm{Var}(M;1)$. With $u = 1 - e^{-Y/4}$ and $1 - e^{-Y/2} = u(1 + e^{-Y/4})$, eq.~\eqref{eq:R-VarMm} turns this into $8u^2 > 4u^2(1 + e^{-Y/4})^2$:
+\begin{equation}
+\label{eq:R-Ycross}
+    \left(1 + e^{-Y/4}\right)^2 < 2
+    \;\Longleftrightarrow\;
+    \Gamma T > Y_\times \equiv 4\ln(1 + \sqrt{2}) = 3.5255 .
+\end{equation}
+$\mathrm{QCRB}_0(n, r)$ has cancelled, so this threshold is the same for every Fock state. It is twice the per-round threshold of eq.~\eqref{eq:R-instant}, because it is the same comparison with $Y = 2x$. Going from $m$ to $m+1$ rounds pays when $(m+1)(1 - e^{-Y/[2(m+1)]})^2 > m(1 - e^{-Y/(2m)})^2$, i.e. at $Y = 3.525$, $6.138$, $8.693$, $11.228$, $13.756$, with spacing approaching $y^*$. The best integer number of rounds is
+\begin{equation}
+\label{eq:R-mint}
+    m^*_{int}(Y) =
+    \begin{cases}
+        1, & Y \le 3.5255, \\
+        \text{whichever of } \lfloor Y/y^*\rfloor,\ \lceil Y/y^*\rceil \text{ gives the larger } m\left(1 - e^{-Y/(2m)}\right)^2, & Y > 3.5255,
+    \end{cases}
+\end{equation}
+which agrees with a brute-force search at $30\,000$ values of $Y$ up to $300$ without exception.
+
+%=============================================================================
+\subsection{Fock states under amplitude damping}
+\label{sec:rep-fock-cooling}
+
+For $n \ge 1$, $V_{open}$ in eq.~\eqref{eq:R-QFIb} depends on $T$: the Laguerre argument shrinks as $e^{-\Gamma T}$, so the bath erases the Fock resource during a long shot. Eq.~\eqref{eq:R-FT} no longer holds, but eq.~(74), inserted into eq.~\eqref{eq:R-VarM}, still gives every number exactly.
+
+\paragraph{Fixed total time.} Using the initial slope of eq.~(100), $\mathrm{QCRB}_n(\Gamma t) \approx \mathrm{QCRB}_n(0)\,e^{\lambda_n\Gamma t}$ with $\lambda_n = y_{n,0} - 0.5$, gives $\mathrm{Var}(M;1) = \mathrm{QCRB}_0e^{\lambda_nY}$ and $\mathrm{Var}(M;2) = 2\,\mathrm{QCRB}_0e^{\lambda_nY/2}$. They are equal at
+\begin{equation}
+\label{eq:R-Yfock}
+    Y_\times \approx \frac{2\ln 2}{\lambda_n} = 0.429,\ 0.138,\ 0.080 \qquad (n = 1, 3, 5),
+\end{equation}
+roughly ten to forty times earlier than for the vacuum. The exact eq.~(74) gives $0.396$, $0.131$ and $0.077$. It also shows what the slope cannot: once the optimum hops to an inner Laguerre node (Fig.~7), one exposure becomes better again, and division wins for good only at larger $Y$ (Table~\ref{tab:R-fock-cool}).
+
+\begin{table}[h]
+\centering
+\begin{tabular}{c c c c c}
+\hline
+$n$ & eq.~\eqref{eq:R-Yfock} & two rounds better & one exposure better again & two rounds better for good \\
+\hline
+0 & -- & $\Gamma T > 3.5255$ & -- & -- \\
+1 & 0.429 & $0.396 < \Gamma T < 0.599$ & $0.599 < \Gamma T < 4.745$ & $\Gamma T > 4.745$ \\
+3 & 0.138 & $0.131 < \Gamma T < 0.153$ & $0.153 < \Gamma T < 5.83$ & $\Gamma T > 5.83$ \\
+5 & 0.080 & $0.077 < \Gamma T < 0.133$ & $0.133 < \Gamma T < 6.46$ & $\Gamma T > 6.46$ \\
+\hline
+\end{tabular}
+\caption{One exposure against two rounds under amplitude damping ($r = 0$, $\bar{n} = 0$), from eq.~(74).}
+\label{tab:R-fock-cool}
+\end{table}
+
+\paragraph{Fixed round length.} Here the crossover lies far out, at $\Gamma T \gg 1$, where eq.~(92) applies: every state has lost its Fock resource and $\mathrm{QCRB}(\Gamma T) \to \tfrac{e}{16}(\Gamma T)^2$ for every $n$ (within $1.4\%$ at $\Gamma T = 10$). Repetition wins when $m\,\mathrm{QCRB}(x) < \tfrac{e}{16}(mx)^2$, i.e.
+\begin{equation}
+\label{eq:R-mxfock}
+    m_\times = \left\lceil \frac{16\,\mathrm{QCRB}(x)}{e\,x^2} \right\rceil ,
+\end{equation}
+with $\mathrm{QCRB}(x)$ the optimum of eq.~(74) for one round. For the vacuum, $\mathrm{QCRB}(x) = (e/4)/f(x)^2$, and eq.~\eqref{eq:R-mxfock} reduces to eq.~\eqref{eq:R-mx}. For Fock states it matches the exact crossover (Table~\ref{tab:R-mx}). The only exceptions are round lengths for which $\Gamma T = 2x$ falls in the first window of Table~\ref{tab:R-fock-cool}, such as $n = 1$, $x = 0.2$, where $m_\times = 2$. Extrapolating the initial slope instead would underestimate $m_\times$ by one to three orders of magnitude, because the slope holds only before the first node hop.
+
+\begin{table}[h]
+\centering
+\begin{tabular}{c c c c c}
+\hline
+$n$ & $x = \Gamma t_{sig}$ & $\mathrm{QCRB}(x)$, eq.~(74) & eq.~\eqref{eq:R-mxfock} & exact \\
+\hline
+0 & 0.05 / 0.1 / 0.5 & 0.6967 / 0.7143 / 0.8681 & 1641 / 421 / 21 & 1641 / 421 / 21 \\
+1 & 0.01 / 0.05 / 0.1 / 0.5 & 0.3871 / 0.4410 / 0.5199 / 2.0748 & 22788 / 1039 / 306 / 49 & 22788 / 1039 / 306 / 49 \\
+3 & 0.01 / 0.05 / 0.1 / 0.5 & 0.2836 / 0.4267 / 0.7188 / 2.1588 & 16693 / 1005 / 424 / 51 & 16693 / 1005 / 424 / 51 \\
+\hline
+\end{tabular}
+\caption{First number of rounds $m$ at which repetition beats one accumulated shot, amplitude damping, fixed round length.}
+\label{tab:R-mx}
+\end{table}
+
+With heating added ($\Gamma_h = \Gamma_c/5$, eq.~(106)) the vacuum crosses at $\Gamma_c T = 3.94$, earlier than the value $3.5255/0.8 = 4.41$ expected from $\Gamma_L = 0.8\,\Gamma_c$ alone, because heating also adds variance through $B_{var}$; Fock states again alternate several times and must be read from eq.~(106) directly. (For $r > 0$ or $\bar{n} > 0$ the initial slope is $\lambda_n = y_{n,0}e^{2r}(2\bar{n}+1) - 0.5$; for $r = \bar{n} = 0$ this is eq.~(100).)
+
+%=============================================================================
+\subsection{Pure dephasing}
+\label{sec:rep-dephasing}
+
+Dephasing differs from amplitude damping in one essential way. Under amplitude damping the state stays an exact displaced copy of a signal-free state, eq.~(67), so the envelope never depends on the signal and only the phase term carries information. Under dephasing the rotational smearing grows with the distance of the wavepacket from the origin (Sec.~V), so the envelope depends on the signal. We first write down what this does to the QFI, then derive the two limits that have closed forms.
+
+\paragraph{Phase term and contrast term.} Write the coherence of eq.~(149) as $C = e^{i\Phi}V$ with real $\Phi$ and $V \ge 0$ (sign conventions do not matter below). Then $\partial C = e^{i\Phi}(\partial V + iV\partial\Phi)$, so $\vert\partial C\vert^2 = V^2(\partial\Phi)^2 + (\partial V)^2$ and $\mathrm{Re}[C^*\partial C] = V\partial V$. Inserting into eq.~(150) and combining $(\partial V)^2 + V^2(\partial V)^2/(1 - V^2) = (\partial V)^2/(1 - V^2)$,
+\begin{equation}
+\label{eq:R-contrast}
+    \mathrm{QFI} = \underbrace{(\partial\Phi)^2\,V^2}_{\text{phase term}} + \underbrace{\frac{(\partial V)^2}{1 - V^2}}_{\text{contrast term}} .
+\end{equation}
+The phase term is eq.~(63). The contrast term is new: it is nonzero only when the signal changes the envelope.
+
+\paragraph{Weak force: exact result.} Take a Fock state, $\rho_0 = \ket{n}\bra{n}$, and use the Strang pipeline of eqs.~(147)--(148) in the limit of a vanishing signal, $\beta \to 0$. Three facts make the result exact:
+\begin{enumerate}
+    \item The state itself does not change at zeroth order in $\beta$: the drive steps are $\hat{D}(\Delta\beta) \to \hat{1}$, and the dephasing mask, eq.~(124), leaves $\ket{n}\bra{n}$ invariant because it has no off-diagonal elements.
+    \item Each drive step adds $\tfrac{1}{N}[\hat{G}, \rho_0]$ to $\partial_\beta\rho$, eq.~(148). Since $\hat{G} = \hat{a}^\dagger - \hat{a}$ moves one phonon, $[\hat{G}, \ket{n}\bra{n}]$ has entries only at $j - k = \pm1$.
+    \item By eq.~(124), every later noise step multiplies those entries by $e^{-\Gamma_\phi\Delta t/2}$, the decay of a coherence with $(j - k)^2 = 1$.
+\end{enumerate}
+The contribution added at time $s$ has decayed by $e^{-\Gamma_\phi(t_{sig} - s)/2}$ at the end. Summing over all steps, $\tfrac{1}{N}\sum \to \tfrac{1}{t_{sig}}\int_0^{t_{sig}}ds$, and
+\begin{equation*}
+    \partial_\beta\rho_N = \frac{1}{t_{sig}}\int_0^{t_{sig}} e^{-\Gamma_\phi(t_{sig}-s)/2}\,ds\;[\hat{G}, \rho_0] = f(\Gamma_\phi t_{sig})\,[\hat{G}, \rho_0].
+\end{equation*}
+Without noise the same sum gives $[\hat{G}, \rho_0]$. Dephasing therefore multiplies $\partial C$ by $f$ and leaves $C$ unchanged; both terms of eq.~(150) are quadratic in $\partial C$, so the QFI is multiplied by $f^2$:
+\begin{equation}
+\label{eq:R-weak}
+    \mathrm{QCRB}(\Gamma_\phi t_{sig}) = \frac{\mathrm{QCRB}_0(n)}{f(\Gamma_\phi t_{sig})^2}
+    \qquad (\beta \to 0,\ \text{Fock or any other number-diagonal state}).
+\end{equation}
+The penalty $f^2$ is the same for every $n$: for a weak force, dephasing alone never changes the ranking of Fock states, and Secs.~\ref{sec:rep-leaky}--\ref{sec:rep-budget} apply to every $n$ with $\Gamma = \Gamma_\phi$. For $\Gamma_\phi t_{sig} \to \infty$, eq.~\eqref{eq:R-weak} gives $\tfrac{1}{4}\mathrm{QCRB}_0(n)(\Gamma_\phi t_{sig})^2$, the structure of eq.~(139) with $K_n = \mathrm{QCRB}_0(n)/4$. The engine confirms eq.~\eqref{eq:R-weak} to $5\times10^{-5}$:
+
+\begin{center}
+\begin{tabular}{c c c c}
+\hline
+$n$ & $\Gamma_\phi t_{sig}$ & engine, $b = 10^{-4}$ & eq.~\eqref{eq:R-weak} \\
+\hline
+0 & 0.1 / 1 / 3 & 0.71426 / 1.09737 / 2.53361 & 0.71426 / 1.09737 / 2.53350 \\
+1 & 0.1 / 1 / 3 & 0.39402 / 0.60537 / 1.39766 & 0.39402 / 0.60536 / 1.39760 \\
+3 & 0.1 / 1 / 3 & 0.26952 / 0.41408 / 0.95602 & 0.26952 / 0.41408 / 0.95598 \\
+\hline
+\end{tabular}
+\end{center}
+
+The argument needs fact 1, which fails for squeezed states: $\hat{S}(r)\ket{0}$ has coherences at $j - k = \pm2$, which the mask removes even without signal. At equal mean phonon number ($\sinh^2 r = n$) the squeezed vacuum starts better (bound $0.117$ against $0.375$ for $n = 1$; $0.049$ against $0.256$ for $n = 3$) but falls behind the Fock state at $\Gamma_\phi t_{sig} = 0.11$ ($n = 1$) and $0.04$ ($n = 3$).
+
+\paragraph{Strong dephasing: the drive acts as a hot bath.} When $\Gamma_\phi$ is large, the first coherences $\rho_{j+1,j}$ decay much faster than the populations change, and can be replaced by their quasi-steady values. The drive feeds them, $\dot{\rho}_{j+1,j} \simeq i\kappa\sqrt{j+1}(\rho_{jj} - \rho_{j+1,j+1}) - \tfrac{\Gamma_\phi}{2}\rho_{j+1,j}$ (eq.~(123) for the decay). Setting $\dot{\rho}_{j+1,j} = 0$ and inserting into the population equation,
+\begin{equation*}
+    \dot{\rho}_{j+1,j+1} = \frac{4\kappa^2}{\Gamma_\phi}(j+1)\left(\rho_{jj} - \rho_{j+1,j+1}\right) + \dots
+\end{equation*}
+This is heating and cooling at equal rates $\gamma = 4\kappa^2/\Gamma_\phi$, i.e. an infinitely hot bath: eq.~(104) with $\bar{n} \to \infty$ and $\Gamma\bar{n} = \gamma$ fixed, so that $(2\bar{n}+1)(1 - e^{-\Gamma t_{sig}}) \to 2\gamma t_{sig}$ and $e^{-\Gamma t_{sig}} \to 1$. We define the dimensionless strength of this drive-induced bath,
+\begin{equation}
+\label{eq:R-Gbeta}
+    \Gamma_\beta \equiv \gamma\,t_{sig} = \frac{4b^2}{\Gamma_\phi t_{sig}},
+\end{equation}
+and eq.~(105) becomes, for $r = 0$,
+\begin{equation}
+\label{eq:R-Vstrong}
+    V = e^{-2a^2(1 + 2\Gamma_\beta)}\,L_n(4a^2).
+\end{equation}
+The approximation needs $\Gamma_\phi \gg \kappa\sqrt{n+1}$; we also assume the drive bath is weak, $\Gamma_\beta(n+1) \ll 1$, i.e. $\Gamma_\phi t_{sig} \gg 4b^2(n+1)$. Now both terms of eq.~\eqref{eq:R-contrast} contribute. With $X \equiv \Gamma_\phi t_{sig} \gg 1$, $f \to 2/X$ and the phase lever arm is $\partial_b\Phi = 4af = 8a/X$. The envelope depends on $b$ through $\Gamma_\beta$: $\partial_b\ln V = -4a^2\,\partial_b\Gamma_\beta = -32a^2b/X$. Inserting both,
+\begin{equation}
+\label{eq:R-strong}
+    \mathrm{QFI} = \frac{64a^2V^2}{X^2}\left[1 + \frac{16a^2b^2}{1 - V^2}\right].
+\end{equation}
+The ``1'' is the phase term and the second summand is the contrast term. The contrast term is even in $b$: it does not see the sign of the force, needs a known nonzero operating point, and vanishes for a vanishing force.
+
+\paragraph{Two protocols in strong dephasing.} One accumulated shot has signal $mb$ and noise $mX$. Its QFI with respect to its own signal $mb$ is eq.~\eqref{eq:R-strong} with $X \to mX$, $b \to mb$, and the drive bath becomes $4(mb)^2/(mX) = m\Gamma_\beta$. Converting to the per-round signal $b$ multiplies the QFI by $m^2$ (chain rule, as in eq.~\eqref{eq:R-chain}), which cancels the $1/m^2$ from $X \to mX$:
+\begin{equation}
+\label{eq:R-strongAB}
+    \mathrm{QFI}_A = m\,\frac{64a^2V_1^2}{X^2}\left[1 + \frac{16a^2b^2}{1 - V_1^2}\right],
+    \qquad
+    \mathrm{QFI}_B = \frac{64a^2V_m^2}{X^2}\left[1 + \frac{16a^2m^2b^2}{1 - V_m^2}\right],
+\end{equation}
+with $V_m = e^{-2a^2(1 + 2m\Gamma_\beta)}L_n(4a^2)$. The phase term favours A by a factor $m$ (it is the $x \gg 1$ limit of eq.~\eqref{eq:R-Rleaky}). The contrast term grows as $m^2$ in $\mathrm{QFI}_B$ and favours B by a factor $m$, as long as $V_m \approx V_1$, i.e. while the accumulated drive bath stays small, $m\Gamma_\beta \lesssim 0.05$--$0.1$, or $m \lesssim \Gamma_\phi t_{sig}/(80b^2)$. Because the contrast figure of merit $16a^4V^2/(1 - V^2)$ is 35 times larger for $n = 5$ than for $n = 0$, B also keeps the highest Fock state (Table~\ref{tab:R-strong}). The absolute bounds here are about $10^3$ times the noiseless ones.
+
+\begin{table}[h]
+\centering
+\begin{tabular}{p{3.4cm} c p{3.6cm} p{6.0cm}}
+\hline
+per round & $\Gamma_\beta$ & best $n$ in B & $R(m)$, best $n$ in each protocol \\
+\hline
+$\Gamma_\phi t_{sig} = 300$, $b = 0.3$ & 0.0012 & 5 at every $m$ & 1.75, 2.46, 3.71, 5.17, 6.47, 7.42 at $m = 2, 3, 5, 8, 12, 18$ \\
+$\Gamma_\phi t_{sig} = 300$, $b = 1$ & 0.0133 & $5 \to 3 \to 2 \to 1$ & 1.22 at $m = 2$; $< 1$ from $m = 5$ ($m\Gamma_\beta = 0.067$) \\
+$\Gamma_\phi t_{sig} = 100$, $b = 1$ & 0.040 & $5 \to 2 \to 1$ & $< 1$ from $m = 2$ \\
+\hline
+\end{tabular}
+\caption{Strong dephasing, engine eq.~(147), $n \le 5$, $a \le 4.5$.}
+\label{tab:R-strong}
+\end{table}
+
+\paragraph{In between: the engine.} At a finite signal and intermediate dephasing ($\Gamma_\phi T \sim 0.1$--$30$), the accumulated displacement spreads the phonon distribution ($\mathrm{Var}(\hat{n}) = \vert mb\vert^2(2n+1)$ for a displaced Fock state) and dephasing acts on the new coherences. Neither limit applies and eq.~(147) is needed. Eq.~\eqref{eq:R-Rleaky} is then an upper bound on $R(m)$, and the advantage of B moves to smaller $m$ and lower $n$ (Table~\ref{tab:R-finite}).
+
+\begin{table}[h]
+\centering
+\begin{tabular}{l c c c}
+\hline
+per round & $R_{max}$ ($m^*$), $n = 0$ & $n = 1$ & $n = 3$ \\
+\hline
+eq.~\eqref{eq:R-Rmax}, $\Gamma_\phi t_{sig} = 0.1$ & \multicolumn{3}{c}{8.56 (25), every $n$} \\
+$\Gamma_\phi t_{sig} = 0.1$, $b = 0.03$ & 9.11 (35) & 7.60 (18) & 6.37 (12) \\
+$\Gamma_\phi t_{sig} = 0.1$, $b = 0.1$ & 6.42 (18) & 4.92 (8) & 3.88 (8) \\
+$\Gamma_\phi t_{sig} = 0.1$, $b = 0.2$ & 4.93 (8) & 3.59 (5) & 2.93 (5) \\
+\hline
+\end{tabular}
+\caption{Largest advantage of the accumulated protocol at finite signal (engine).}
+\label{tab:R-finite}
+\end{table}
+
+At a fixed budget $\Gamma_\phi T = 20$ (Table~\ref{tab:R-budget}) the optimum is nearly independent of $M$, $\mathrm{Var}(M) = 5.06$--$5.24$, reached by rounds of $\Gamma_\phi t_{sig} \approx 2.5$ as eq.~\eqref{eq:R-floor} predicts. At $M = 0.3$--$0.5$ the contrast term brings the single exposure to within $11$--$15\%$ of this optimum, which avoids the re-preparation and readout overhead of division. Where division first wins depends on $M$ and $n$ (Table~\ref{tab:R-dephcross}): a moderate signal with a high Fock state delays it (to $\Gamma_\phi T = 11.5$ at $M = 0.3$, $n = 5$), a large signal advances it.
+
+\begin{table}[h]
+\centering
+\begin{tabular}{c p{2.6cm} p{2.6cm} c p{2.0cm} p{2.0cm}}
+\hline
+$M$ & one exposure: $\mathrm{Var}(M)$ (best $n$) & best division: $m$, $n$, $\mathrm{Var}(M)$ & one / best & vacuum, one exposure & vacuum, best division \\
+\hline
+0.1 & 14.76 (5) & 8, 5, 5.244 & 2.82 & 65.38 & 16.69 \\
+0.3 & 6.026 (5) & 8, 5, 5.242 & 1.15 & 50.22 & 16.68 \\
+0.5 & 5.819 (5) & 8, 5, 5.238 & 1.11 & 35.39 & 16.68 \\
+0.8 & 7.964 (2) & 3, 5, 5.056 & 1.58 & 22.97 & 16.67 \\
+\hline
+\end{tabular}
+\caption{Absolute bound on the total signal at $\Gamma_\phi T = 20$ (engine, $n \le 5$, $m \le 40$). Eq.~\eqref{eq:R-VarMm} for $n = 5$: $5.241$ at $m = 8$, $21.35$ at $m = 1$.}
+\label{tab:R-budget}
+\end{table}
+
+\begin{table}[h]
+\centering
+\begin{tabular}{c c c c c}
+\hline
+$M$ & $n = 0$ & $n = 1$ & $n = 3$ & $n = 5$ \\
+\hline
+0.01 & 3.53 & 3.53 & 3.53 & 3.53 \\
+0.1  & 3.55 & 3.59 & 3.70 & 3.81 \\
+0.3  & 3.79 & 4.31 & 7.41 & 11.5 \\
+0.5  & 4.41 & 8.47 & 2.56 & 1.50 \\
+0.8  & 8.36 & 3.17 & 1.12 & $\approx 0.85$ \\
+\hline
+\end{tabular}
+\caption{Total dephasing $\Gamma_\phi T$ above which the best division first beats one exposure (engine). Weak-force value, eq.~\eqref{eq:R-Ycross}: $3.5255$.}
+\label{tab:R-dephcross}
+\end{table}
+
+\paragraph{How weak must the force be?} Eq.~\eqref{eq:R-weak} breaks down through two effects of order $M^2$. First, the contrast term: by eq.~\eqref{eq:R-strong} it is a fraction $16a^2M^2/(1 - V^2)$ of the phase term. At the optimal readout $16a^2 = 4y_{opt}$, so the fraction is $C_nM^2$ with $C_n \equiv 4y_{opt}/(1 - V^2)$; keeping it below $\varepsilon$ requires $M < \sqrt{\varepsilon/C_n}$. Second, the spreading of the phonon distribution at intermediate dephasing, which requires $M^2(2n+1) \ll 1$. Both bounds concern the accumulated signal $M = mb$, not the per-round $b$.
+\begin{center}
+\begin{tabular}{c c c c}
+\hline
+$n$ & $C_n$ & $M_{max}$ (error $<1\%$) & $M_{max}$ (error $<5\%$) \\
+\hline
+0 & 6.33 & 0.040 & 0.089 \\
+1 & 18.18 & 0.023 & 0.052 \\
+2 & 32.06 & 0.018 & 0.040 \\
+3 & 46.59 & 0.015 & 0.033 \\
+5 & 76.46 & 0.011 & 0.026 \\
+\hline
+\end{tabular}
+\end{center}
+
+%=============================================================================
+\subsection{Which formula to use}
+\label{sec:rep-regimes}
+
+The mean amplitude, eq.~\eqref{eq:R-GammaL}, is exact in every case. The cases differ only in whether the envelope depends on the signal, i.e. whether the contrast term of eq.~\eqref{eq:R-contrast} appears.
+
+\begin{table}[h]
+\centering
+\begin{tabular}{p{2.5cm} p{4.0cm} p{4.4cm} p{4.6cm}}
+\hline
+regime & when & why it is exact & use \\
+\hline
+Noiseless & $\Gamma = 0$ & envelope independent of $b$ & eq.~(33); $R = m$, eq.~\eqref{eq:R-noiseless} \\
+Thermal (cooling, heating) & $\Gamma_\phi = 0$, any signal, any $n$, $r$, $\bar{n}$ & displaced copy of a signal-free state, eq.~(67) & eqs.~(74), (106) with eq.~\eqref{eq:R-VarM}; vacuum: eqs.~\eqref{eq:R-Rleaky}--\eqref{eq:R-mint}; Fock: Tables~\ref{tab:R-fock-cool}, \ref{tab:R-mx} \\
+Weak force, dephasing & Fock state, $M < M_{max}$ & state unchanged at zeroth order; derivative only on $j-k=\pm1$ & eq.~\eqref{eq:R-weak}; eqs.~\eqref{eq:R-Rleaky}--\eqref{eq:R-mint} with $\Gamma = \Gamma_\phi$ \\
+Strong dephasing & $\Gamma_\phi t_{sig} \gg 1$ and $\gg 4b^2(n+1)$ & coherences eliminated; drive = hot bath & eqs.~\eqref{eq:R-strong}, \eqref{eq:R-strongAB} \\
+Everything else & finite signal at intermediate dephasing; mixed noise; squeezed states under dephasing & no closed form & engine, eq.~(147), with eq.~(150) and eq.~\eqref{eq:R-VarM} \\
+\hline
+\end{tabular}
+\caption{Estimation regimes.}
+\label{tab:R-regimes}
+\end{table}
+
+To find a crossover in $m$ with the engine, bracket it on a logarithmic grid in $m$ up to the leaky value of eq.~\eqref{eq:R-mx}, which bounds it from above, and bisect.
+
+The regimes correspond to two different sensing tasks. Detecting a weak force (a null test around $\kappa = 0$, as in searches for small electric, Casimir or dark-matter forces) is the weak-force regime, where the sign-blind contrast term vanishes and all design numbers are independent of $n$. Measuring changes around a known finite force is the strong-dephasing or engine regime, where the contrast term can be used.
+
+%=============================================================================
+\subsection{Summary}
+
+Without noise, one accumulated shot beats $m$ repeated rounds by a factor $m$, at the same readout $a_{opt}$. With noise, the drift factor $f$ limits how much signal a long shot can collect. Wherever the envelope does not change with the exposure (vacuum under amplitude damping, any Fock state under dephasing for a weak force) the comparison reduces to eq.~\eqref{eq:R-FT}. Its consequences are independent of $n$: the advantage of the accumulated shot peaks at $R_{max} \approx 0.81/(\Gamma t_{sig})$ for a total noise $\Gamma T = 2.513$ and is lost at $m_\times \approx 4/(\Gamma t_{sig})^2$. With a fixed total time, dividing first pays at $\Gamma T = 4\ln(1+\sqrt{2}) = 3.53$, and the best strategy is rounds of $\Gamma t_{sig} \approx 2.5$, reaching $\mathrm{Var}(M) = 1.2277\,\Gamma T\,\mathrm{QCRB}_0(n, r)$. Under amplitude damping, Fock states lose their resource during a long shot, so dividing pays much earlier at a fixed total time (Table~\ref{tab:R-fock-cool}), while at a fixed round length the crossover follows eq.~\eqref{eq:R-mxfock}. In strong dephasing the contrast term restores an $m$-fold advantage of the accumulated shot together with the highest Fock state, as long as $4mb^2/(\Gamma_\phi t_{sig}) \lesssim 0.05$.
