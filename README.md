@@ -1,6 +1,30 @@
-# TestSQRLab Environment
+# TestSQRLab
 
-This repository contains Jupyter Notebooks and test scripts for running simulations using the custom SQRLab.jl package.
+Research notebooks for **quantum Cramér-Rao bounds of squeezed Fock states under decoherence** in a trapped ⁴⁰Ca⁺ ion (Scalable Quantum Research Lab, University of Washington; with Prof. Sara Mouradian). Each notebook is dated (MMDD) and produces the figures for one step of the work. They use the [SQRLab.jl](https://github.com/park2003/SQRLab) package, built on IonSim.jl and QuantumOptics.jl.
+
+> The newest notebooks and plots (November 2026) are on the [`linux` branch](https://github.com/park2003/TestSQRLab/tree/linux). Project overview: [park2003.github.io](https://park2003.github.io).
+
+## Results
+
+**Which Fock state to prepare, at each noise level.** With weak noise the highest Fock state wins. As dephasing grows the best state falls to |1⟩ or the vacuum, and at strong dephasing the higher Fock states come back, because the dephased drive acts as a hot bath of strength Γβ = 4β²/Γφt that switches off as dephasing grows.
+
+<p align="center"><img src="https://raw.githubusercontent.com/park2003/TestSQRLab/linux/plots/1121/dephasing_P7_phase_diagram_wigner.png" width="860" alt="Best Fock state over dephasing and heating, with Wigner snapshots at three marked points"></p>
+
+**Squeezing helps only at weak dephasing:** up to 6.4 dB at Γφt ~ 10⁻³–10⁻², under 1 dB near 0.1, and nothing beyond about 1.
+
+<p align="center"><img src="https://raw.githubusercontent.com/park2003/TestSQRLab/linux/plots/1121/squeezed_C_gain_and_rstar.png" width="860" alt="Gain from squeezing over the best plain Fock state, and the best squeezing and Fock number"></p>
+
+**Checks.** Every closed form is reproduced by two independent simulations, a full Lindblad master equation and a stepwise splitting engine, to under 1 %. Raising the Fock cutoff from 61 to 91, doubling the time steps and widening the readout grid changed the best state at none of 84 test points. A separate Python cross-check lives in [`crosscheck_python/`](https://github.com/park2003/TestSQRLab/tree/linux/crosscheck_python).
+
+| Notebook | What it shows |
+|---|---|
+| [`1113_unified_qcrb`](https://github.com/park2003/TestSQRLab/blob/linux/1113_unified_qcrb.ipynb) | Closed forms and the simulation engine in one place; heatmaps of the best state |
+| [`1120_ionsim_check`](https://github.com/park2003/TestSQRLab/blob/linux/1120_ionsim_check.ipynb) | IonSim.jl check of the effective model |
+| [`1121_dephasing_reentrance`](https://github.com/park2003/TestSQRLab/blob/linux/1121_dephasing_reentrance.ipynb) | Why higher Fock states return at strong dephasing; convergence and master-equation checks |
+| [`1121_squeezed_atlas`](https://github.com/park2003/TestSQRLab/blob/linux/1121_squeezed_atlas.ipynb) | Best squeezed Fock state over heating × dephasing, and what squeezing adds |
+| [`1122_weak_dephasing_wigner`](https://github.com/park2003/TestSQRLab/blob/linux/1122_weak_dephasing_wigner.ipynb) | Wigner functions of one- and two-phonon states under weak dephasing |
+
+## Setup
 
 ### 1. Setup & Linking the Development Package
 
