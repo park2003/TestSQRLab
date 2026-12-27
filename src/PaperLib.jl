@@ -54,10 +54,10 @@ const RO_FRAME_LOCK = ReentrantLock()
 function readouts_frame(d, alphas, frame)
     key = (d, frame, length(alphas), Float64(first(alphas)), Float64(last(alphas)))
     lock(RO_FRAME_LOCK) do
-        get!(RO_FRAME, key) do
-            ph = frame == :engine ? 2im : 2.0
-            [displace_exact(ph * a, d) for a in alphas]
-        end
+        haskey(RO_FRAME, key) && return RO_FRAME[key]
+        ro_budget!(RO_FRAME, length(alphas) * d^2 * 16)
+        ph = frame == :engine ? 2im : 2.0
+        RO_FRAME[key] = [displace_exact(ph * a, d) for a in alphas]
     end
 end
 

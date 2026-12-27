@@ -28,7 +28,7 @@ end
 function save_fig(fig, name; dir=PAPER_NEW)
     png = joinpath(dir, name * ".png")
     fig.savefig(png, dpi=200, bbox_inches="tight")
-    fig.savefig(joinpath(dir, name * ".pdf"), bbox_inches="tight")
+    fig.savefig(joinpath(dir, name * ".pdf"), bbox_inches="tight", metadata=Dict("CreationDate" => nothing))
     push!(NB_FIGS, png)
     isdefined(Main, :IJulia) && display(fig)
     close(fig)

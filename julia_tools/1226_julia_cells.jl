@@ -70,7 +70,7 @@ end
 function save_fig(fig, name)
     png = joinpath(PLOT_DIR, name * ".png")
     fig.savefig(png, dpi=200, bbox_inches="tight")
-    fig.savefig(joinpath(PLOT_DIR, name * ".pdf"), bbox_inches="tight")
+    fig.savefig(joinpath(PLOT_DIR, name * ".pdf"), bbox_inches="tight", metadata=Dict("CreationDate" => nothing))
     push!(NB_FIGS, png)
     isdefined(Main, :IJulia) && display(fig)
     close(fig)

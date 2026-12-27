@@ -190,11 +190,18 @@ end
 
 const RO = Dict{Tuple{Int,Float64},Tuple{Vector{Float64},Vector{Matrix{ComplexF64}}}}()
 const RO_LOCK = ReentrantLock()
+# Memory cap (1226): the readout caches hold ~400 complex d×d matrices per cutoff d; with adaptive cutoffs they used to
+# grow to several GB and the OOM killer stopped the run. When a new entry would push a cache past RO_CAP_BYTES, the
+# cache is emptied first (matrices still in use by another thread stay alive until that thread drops them).
+const RO_CAP_BYTES = parse(Int, get(ENV, "PAPERLIB_RO_CAP_MB", "700")) * 2^20
+cache_bytes(c) = sum((sum(sizeof, v isa Tuple ? v[2] : v; init=0) for v in values(c)); init=0)
+ro_budget!(c, newbytes) = (cache_bytes(c) + newbytes > RO_CAP_BYTES && empty!(c); nothing)
 function readouts(d, amax)
     lock(RO_LOCK) do
-        get!(RO, (d, amax)) do
-            αs = collect(0.05:0.01:amax); (αs, [displace_exact(2im * a, d) for a in αs])
-        end
+        haskey(RO, (d, amax)) && return RO[(d, amax)]
+        αs = collect(0.05:0.01:amax)
+        ro_budget!(RO, length(αs) * d^2 * 16)
+        RO[(d, amax)] = (αs, [displace_exact(2im * a, d) for a in αs])
     end
 end
 # returns (QCRB for the per-shot displacement βtot, optimal α)
