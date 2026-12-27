@@ -160,9 +160,18 @@ end
 function choose_d(n, r, b, Gp=0.0, Gc=0.0, Gh=0.0)
     bf = Gp + Gc - Gh > -5 ? b * f(Gp + Gc - Gh) : b
     hot = Gp > 1 ? 4b^2 / Gp * (n + 1) : 0.0
-    nth = Gh > 0 ? Gh / max(Gc - Gh, 1e-3) : 0.0
+    # quanta added by the bath during one window, Gh (1 − e^{−K})/K with K = Gc − Gh (→ Gh/K, the steady state, for K ≫ 1).
+    # paper_lib used Gh/max(K, 1e-3), which diverges for a balanced hot bath (Gc = Gh) and gave d ≈ 200 for 0.3 added quanta.
+    K = Gc - Gh
+    nth = Gh > 0 ? min(Gh / max(K, 1e-3), abs(K) < 1e-9 ? Gh : Gh * (1 - exp(-K)) / K) : 0.0
     sq = r != 0 ? ceil(46 / -log(tanh(abs(r))^2)) : 0.0
-    return Int(floor(n + 16 + sq + ceil(4bf^2 * (2n + 1)) + ceil(6hot) + ceil(8min(nth, 20) + 4Gh)))
+    # paper_lib's drive term 4 bf² (2n+1) scales like the variance and gives d ≈ 400 at b = 3, n = 5 (where d = 60 holds the
+    # state to 1e-17); cap it at mean + 6σ of the displaced Fock state. For the Part 1–2 points (small b) the old term is the
+    # smaller one, so their cutoffs are unchanged; engine_state still grows d until the tail is < tol.
+    drive = min(ceil(4bf^2 * (2n + 1)), ceil(bf^2 + 6bf * sqrt(2(2n + 1))))
+    # coherent part + drive-induced hot bath cannot spread the state beyond the noiseless displaced Fock state
+    sig = min(drive + ceil(6hot), ceil(b^2 + 6b * sqrt(2(2n + 1))))
+    return Int(floor(n + 16 + sq + sig + ceil(8min(nth, 20) + 4Gh)))
 end
 
 """Adaptive cutoff (1127 q_engine rule): grow d until the top populations are < tol. Engine frame runs the 1127
