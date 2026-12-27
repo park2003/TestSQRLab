@@ -806,7 +806,7 @@ for k, (lab, n, r) in enumerate([("Fock n = 1", 1, 0.0), ("squeezed vacuum, sinh
         if g in (0.0, 0.1, 0.4, 1.0, 2.0):
             q, _ = P.engine_min(n, r, 1e-4, g, alphas=np.round(np.arange(0.05, 3.0, 0.01), 4)); engv.append((g, q))
             check("14c", f"series = engine, {lab}, Γφt={g}", s_min, q, 5e-5)
-    ax.semilogy(gs, ser, color=COLORS[k], label=f"{lab}: exact series (14c)")
+    ax.semilogy(gs, ser, color=COLORS[k], label=f"{lab}: exact weak-force series")
     ax.semilogy(gs, naive, ":", color=COLORS[k], lw=1.2)
     ax.semilogy(*zip(*engv), "o", ms=7, mfc="white", mec=COLORS[k])
     print(f"  {lab}: at Γφt = 2 series {ser[-1]:.4f} vs naive QCRB_0(r)/f² {naive[-1]:.4f}  (factor {ser[-1] / naive[-1]:.2f})")
