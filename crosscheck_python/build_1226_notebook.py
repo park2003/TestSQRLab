@@ -127,7 +127,7 @@ print(f"python {platform.python_version()}, numpy {np.__version__}, scipy {scipy
 COLORS = ["#2E5EAA", "#D1495B", "#2A9D8F", "#E9A03B", "#6C4BA6", "#5C5C5C"]   # fixed categorical order
 plt.rcParams.update({"figure.dpi": 110, "axes.grid": True, "grid.alpha": 0.25, "lines.linewidth": 1.8,
                      "axes.spines.top": False, "axes.spines.right": False, "legend.frameon": False})
-PAPER_DIR = os.path.join(PLOT_DIR, "paper"); os.makedirs(PAPER_DIR, exist_ok=True)
+PAPER_DIR = os.path.join(PLOT_DIR, "paper_python"); os.makedirs(PAPER_DIR, exist_ok=True)   # plots/1226/paper/ now holds the Julia figures
 def save(fig, name):
     fig.savefig(os.path.join(PLOT_DIR, name), dpi=140, bbox_inches="tight")
     # paper copy: vector PDF, notebook titles removed, panel labels (a), (b) added
