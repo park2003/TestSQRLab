@@ -541,12 +541,12 @@ let
     best = tmap(Y -> minimum(var_fock_cool(2, n, Y) for n in NS) / minimum(var_fock_cool(1, n, Y) for n in NS) - 1, Ys)
     fig, ax = subplots(figsize=W1)
     for (k, n) in enumerate([0, 1, 3, 5])
-        ax.plot(Ys, fixed[n], color=COLORS[k], lw=1.1, label="fixed n = $n")
+        ax.plot(Ys, fixed[n], color=COLORS[k], lw=1.1, label=latexstring("\\mathrm{fixed}\\ n=$n"))
     end
     ax.plot(Ys, best, color="k", lw=2.0, label=L"best $n\leq5$ in each protocol")
     ax.axhline(0, color="k", lw=0.7); ax.set_ylim(-0.5, 1.2)
     ax.set_xlabel(L"total cooling $\Gamma_c T$"); ax.set_ylabel(L"$\mathrm{Var}(M;2)/\mathrm{Var}(M;1)-1$")
-    ax.legend(loc="upper right")
+    ax.legend(loc="lower left", fontsize=6.5)
     fig.tight_layout(); save_fig(fig, "eq13_fock_windows_best_n")
     cross = Ys[findfirst(<(0), best)]
     @printf("  with the best n per protocol, two rounds first win at ΓT ≈ %.2f and never lose again; the best n there is %d (two rounds) / %d (one exposure)\n",
