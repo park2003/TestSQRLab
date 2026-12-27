@@ -18,7 +18,7 @@ include(joinpath(@__DIR__, "julia_tools", "nb_setup.jl"))
 using QuantumOptics
 const mcolors = PyPlot.matplotlib.colors
 const NCOL = ["#2E5EAA", "#E9A03B", "#2A9D8F", "#D1495B", "#6C4BA6", "#8C6D5A"]     # n = 0…5 (paper palette + one brown)
-readcsv(name) = (ls = readlines(joinpath(DATA_DIR, name)); [split(l, ',') for l in ls[2:end]])
+readcsv(name) = (ls = readlines(joinpath(DATA_DIR, name)); [strip.(split(l, ','), '"') for l in ls[2:end]])
 
 # %% [markdown]
 # ## R1 — crossover and budget (pure dephasing, $\kappa \to 0$; exact)
@@ -203,20 +203,22 @@ function draw_P8()
     E = Dict(); for d in readcsv("fig_P8_engine_maps.csv"); E[(Symbol(d[1]), parse(Int, d[2]), parse(Int, d[3]))] = parse.(Float64, d[8:13]); end
     M = Dict(); for d in readcsv("fig_P8_master_points.csv"); M[(Symbol(d[1]), parse(Int, d[2]), parse(Int, d[3]))] = parse.(Float64, d[7:12]); end
     cmap = mcolors.ListedColormap(NCOL)
-    fig, ax = subplots(1, 3, figsize=(W2[1], 2.45), gridspec_kw=Dict("width_ratios" => [1, 1, 1.05]))
+    fig = figure(figsize=(W2[1], 2.5))
+    gs = fig.add_gridspec(1, 5, width_ratios=[1, 1, 0.05, 0.3, 1.1], wspace=0.55, left=0.08, right=0.99, bottom=0.17, top=0.93)
+    ax = [fig.add_subplot(gs[1, 1]), fig.add_subplot(gs[1, 2]), fig.add_subplot(gs[1, 5])]; cax = fig.add_subplot(gs[1, 3])
     local mesh
-    for (k, (mp, ys, ylab)) in enumerate([(:P1, bs, L"signal $b$"), (:P6, ghs, L"heating $\Gamma_h t_{sig}$ ($\Gamma_c=\Gamma_h$)")])
+    for (k, (mp, ys, ylab)) in enumerate([(:P1, bs, L"signal $b$"), (:P6, ghs, L"hot bath $\Gamma_h t_{sig}=\Gamma_c t_{sig}$")])
         ns = [Float64(argmin(E[(mp, iy, ix)]) - 1) for iy in eachindex(ys), ix in eachindex(gps)]
         mesh = ax[k].pcolormesh(gps, ys, ns, cmap=cmap, vmin=-0.5, vmax=5.5, shading="nearest", rasterized=true)
         for ((m2, iy, ix), q) in M
             m2 == mp || continue
             nm = argmin(q) - 1; ok = nm == argmin(E[(mp, iy, ix)]) - 1
-            ax[k].scatter([gps[ix]], [ys[iy]], s=18, c=NCOL[nm+1], edgecolors=ok ? "white" : "red", linewidths=ok ? 0.8 : 1.6, zorder=5)
+            ax[k].scatter([gps[ix]], [ys[iy]], s=16, color=NCOL[nm+1], edgecolors=ok ? "black" : "red", linewidths=ok ? 0.6 : 1.6, zorder=5)
         end
         ax[k].set_xscale("log"); ax[k].set_yscale("log"); ax[k].grid(false)
         ax[k].set_xlabel(L"dephasing $\Gamma_\phi t_{sig}$"); ax[k].set_ylabel(ylab)
     end
-    cb = fig.colorbar(mesh, ax=ax[1:2], ticks=0:5, fraction=0.03, pad=0.02); cb.set_label(L"best Fock state $n^*$", fontsize=7.5)
+    cb = fig.colorbar(mesh, cax=cax, ticks=0:5); cb.set_label(L"best Fock state $n^*$", fontsize=7.5)
     for (lab, mp, iys, mk) in (("P1", :P1, sort(unique([k[2] for k in keys(M) if k[1] == :P1])), "o"), ("P6", :P6, sort(unique([k[2] for k in keys(M) if k[1] == :P6])), "s"))
         for (j, iy) in enumerate(iys)
             ixs = sort([k[3] for k in keys(M) if k[1] == mp && k[2] == iy])
@@ -225,9 +227,9 @@ function draw_P8()
                          label=mp == :P1 ? @sprintf("P1, \$b=%.2f\$", bs[iy]) : @sprintf("P6, \$\\Gamma_h t=%.3f\$", ghs[iy]))
         end
     end
-    ax[3].set_xlabel(L"dephasing $\Gamma_\phi t_{sig}$"); ax[3].set_ylabel("master vs engine (worst n)")
-    ax[3].legend(fontsize=5.8, loc="upper left")
-    panel_labels!(ax; x=-0.3)
+    ax[3].set_xlabel(L"dephasing $\Gamma_\phi t_{sig}$"); ax[3].set_ylabel(L"$|\mathrm{QCRB}_{\rm master}/\mathrm{QCRB}_{\rm engine}-1|$")
+    ax[3].legend(fontsize=5.8, loc="lower right")
+    panel_labels!(ax; x=-0.28)
     save_fig(fig, "julia_P8_master_validation")
 end
 draw_P8()
