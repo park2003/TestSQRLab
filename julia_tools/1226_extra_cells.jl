@@ -77,14 +77,16 @@ write_csv("p4_dead_time_fock.csv", ["n", "d", "x_star", "floor_over_Y_QCRB0n", "
 let
     fig, ax = subplots(1, 2, figsize=W2)
     dd = range(0, 5, length=200)
-    ax[1].plot(dd, ystar_dead.(dd), color="k", lw=1.6, label=L"vacuum, Eq. (12)")
-    ax[2].plot(dd, Yx_dead.(dd), color="k", lw=1.6, label=L"vacuum, Eq. (12)")
+    ax[1].plot(dd, ystar_dead.(dd), color="k", lw=1.6, label="vacuum, Eq. (12)")
+    ax[2].plot(dd, Yx_dead.(dd), color="k", lw=1.6, label="vacuum, Eq. (12)")
     for (k, n) in enumerate((1, 3, 5))
         ax[1].plot(DS, [R41[(n, d)][1][1] for d in DS], "o-", color=NCOL[[2, 4, 6][k]], ms=3, lw=1.0, label="\$n=$n\$")
-        ax[2].plot(DS, [R41[(n, d)][2][1] for d in DS], "o-", color=NCOL[[2, 4, 6][k]], ms=3, lw=1.0, label="\$n=$n\$, first crossing")
+        ax[2].plot(DS[2:end], [R41[(n, d)][2][1] for d in DS[2:end]], "o-", color=NCOL[[2, 4, 6][k]], ms=3, lw=1.0, label="\$n=$n\$")
+        ax[2].plot([0.0], [R41[(n, 0.0)][2][1]], "o", mfc="white", mec=NCOL[[2, 4, 6][k]], ms=4)
     end
     ax[1].set_xlabel(L"dead time $d=\Gamma t_d$"); ax[1].set_ylabel(L"optimal noise per round $x^*(d)$"); ax[1].legend(loc="lower right")
     ax[2].set_xlabel(L"dead time $d=\Gamma t_d$"); ax[2].set_ylabel(L"$Y_\times(d)=\Gamma T_{tot}$"); ax[2].legend(loc="upper left")
+    ax[2].annotate("\$d=0\$: re-entrant window\n(first crossing shown)", (0.05, 0.3), xytext=(0.6, 1.2), fontsize=6.5, arrowprops=Dict("arrowstyle" => "->", "lw" => 0.6))
     panel_labels!(ax); fig.tight_layout(); save_fig(fig, "new_dead_time_fock")
 end
 
@@ -145,7 +147,7 @@ let
         pm = axs[1, c].pcolormesh(X, Y, Mm, cmap="viridis", norm=mcolors.LogNorm(vmin=1, vmax=60), shading="nearest", rasterized=true)
         axs[1, c].contour(X, Y, Mm, levels=[1.5, 2.5, 4.5, 9.5, 19.5], colors="white", linewidths=0.7)
         pn = axs[2, c].pcolormesh(X, Y, Nn, cmap=cmapn, vmin=-0.5, vmax=5.5, shading="nearest", rasterized=true)
-        axs[1, c].text(0.04, 0.94, lab, transform=axs[1, c].transAxes, color="white", fontsize=7, va="top")
+        axs[1, c].text(0.04, 0.05, lab, transform=axs[1, c].transAxes, color="white", fontsize=7, va="bottom")
         for a in axs[:, c]; a.set_xscale("log"); a.set_yscale("log"); a.grid(false); end
         axs[2, c].set_xlabel(L"total dephasing $\Gamma_\phi T$")
     end
@@ -225,7 +227,7 @@ let
     fig, ax = subplots(1, 2, figsize=W2)
     xs = XS[2:end]
     ax[1].loglog(xs, [best_at(k; rs=[0.0])[1] for k in 2:length(XS)], color=NCOL[2], label=L"best Fock ($r=0$)")
-    ax[1].loglog(xs, [best_at(k; ns=0:0)[1] for k in 2:length(XS)], color=NCOL[3], label=L"best squeezed vacuum")
+    ax[1].loglog(xs, [best_at(k; ns=0:0)[1] for k in 2:length(XS)], color=NCOL[3], label="best squeezed vacuum")
     ax[1].loglog(xs, [best_at(k)[1] for k in 2:length(XS)], color="k", lw=1.8, label=L"best $\hat S(r)|n\rangle$, $n\leq5$")
     ax[1].loglog(xs, Q0(0) ./ f.(xs) .^ 2, ":", color=NCOL[1], label=L"vacuum, $\mathrm{QCRB}_0/f^2$")
     sp = [s for s in spots if s[4] == 0.3]
