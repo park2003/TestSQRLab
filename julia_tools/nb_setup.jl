@@ -7,8 +7,10 @@ using PyPlot
 include(joinpath(dirname(@__DIR__), "src", "PaperLib.jl")); using .PaperLib
 BLAS.set_num_threads(1)
 const ROOT = dirname(@__DIR__)
-const PAPER_NEW = joinpath(ROOT, "plots", "1226", "julia"); mkpath(PAPER_NEW)
-const DATA_DIR = joinpath(ROOT, "data", "1226"); mkpath(DATA_DIR)
+# NB_DAY (set before including this file) picks the output folders; default 1226.
+const DAY = isdefined(@__MODULE__, :NB_DAY) ? NB_DAY : "1226"
+const PAPER_NEW = joinpath(ROOT, "plots", DAY, "julia"); mkpath(PAPER_NEW)
+const DATA_DIR = joinpath(ROOT, "data", DAY); mkpath(DATA_DIR)
 const COLORS = ["#2E5EAA", "#D1495B", "#2A9D8F", "#E9A03B", "#6C4BA6", "#5C5C5C"]
 rcP = PyPlot.PyDict(PyPlot.matplotlib."rcParams")
 for (k, v) in ("font.size" => 8, "axes.labelsize" => 8.5, "xtick.labelsize" => 7.5, "ytick.labelsize" => 7.5,
@@ -47,6 +49,6 @@ function write_csv(name, header, rows)
         println(io, join(header, ","))
         for r in rows; println(io, join(csvq.(collect(r)), ",")); end
     end
-    println("wrote data/1226/$name ($(length(rows)) rows)")
+    println("wrote data/$DAY/$name ($(length(rows)) rows)")
 end
 outer(v) = v * v'
