@@ -35,10 +35,17 @@ function save_fig(fig, name; dir=PAPER_NEW)
     isdefined(Main, :IJulia) && display(fig)
     close(fig)
 end
+# Work queue: each thread takes the next item when it finishes one (`@threads :dynamic` hands every thread one contiguous
+# block, which serialises the heavy items when the list is sorted by cost).
 function tmap(fn, xs)
     GC.gc(true)                      # PyCall objects must never be finalised on a worker thread
-    out = Vector{Any}(undef, length(xs))
-    Threads.@threads :dynamic for i in eachindex(xs); out[i] = fn(xs[i]); end
+    out = Vector{Any}(undef, length(xs)); next = Threads.Atomic{Int}(1)
+    @sync for _ in 1:Threads.nthreads()
+        Threads.@spawn while true
+            i = Threads.atomic_add!(next, 1); i > length(xs) && break
+            out[i] = fn(xs[i])
+        end
+    end
     return [o for o in out]
 end
 csvq(s::AbstractString) = "\"" * replace(s, "\"" => "\"\"") * "\""
