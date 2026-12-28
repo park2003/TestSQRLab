@@ -26,7 +26,8 @@ include(joinpath(@__DIR__, "julia_tools", "nb_setup.jl"))
 const QUICK = get(ENV, "Q1227_QUICK", "0") == "1"
 const PAPER27 = joinpath(ROOT, "plots", "1227", "paper"); mkpath(PAPER27)
 save_paper(fig, name) = (save_fig(fig, name); cp(joinpath(PAPER_NEW, name * ".pdf"), joinpath(PAPER27, name * ".pdf"); force=true); nothing)
-clear_ro!() = (empty!(PaperLib.RO_FRAME); empty!(PaperLib.RO); GC.gc(true))
+# empty the readout caches and hand freed memory back to the OS (glibc malloc_trim), so later cells start lean
+clear_ro!() = (empty!(PaperLib.RO_FRAME); empty!(PaperLib.RO); GC.gc(true); ccall(:malloc_trim, Cint, (Csize_t,), 0); nothing)
 const trprod = PaperLib.trprod
 const XSTAR = Y_STAR                       # natural round: (1 + x)e^{−x/2} = 1, x* = 2.513
 const TYPECOL = Dict("vacuum" => COLORS[1], "Fock" => COLORS[2], "squeezed vacuum" => COLORS[3], "squeezed Fock" => COLORS[5])
@@ -62,10 +63,12 @@ min_mix(p, r, gp, gc, gh) = refined_min(a -> qcrb_mix(a, p, r, gp, gc, gh), coll
 fockp(n) = (p = zeros(n + 1); p[end] = 1.0; p)
 
 # --- engine wrappers (1127 engine; components summed for mixtures)
+# readout matrices are cached per cutoff for d ≤ 150; above that (strong squeezing) they are built on the fly, since a
+# cached set costs up to 300 MB and is rarely reused
 function min_state(ρ, dρ, r; npts=60)
     al = collect(range(0.02, amax_r(r), length=npts))
-    q = qcrb_curve(ρ, dρ, al); q[isnan.(q)] .= Inf; k = argmin(q)
-    a, v = golden(x -> (y = qcrb_at(ρ, dρ, x); isnan(y) ? Inf : y), al[max(k - 1, 1)], al[min(k + 1, end)])
+    q = size(ρ, 1) <= 150 ? qcrb_curve(ρ, dρ, al) : [qcrb_at(ρ, dρ, a) for a in al]; q[isnan.(q)] .= Inf; k = argmin(q)
+    a, v = golden(x -> (y = qcrb_at(ρ, dρ, x); isnan(y) ? Inf : y), al[max(k - 1, 1)], al[min(k + 1, end)]; it=size(ρ, 1) <= 150 ? 50 : 32)
     v < q[k] ? (v, a) : (q[k], al[k])
 end
 eng_min(n, s, b, gp, gc, gh) = (r = rr(s); (ρ, dρ) = engine_state(n, r, b, gp, gc, gh); min_state(ρ, dρ, r))
@@ -286,12 +289,26 @@ const ENGV = Dict{Tuple{Symbol,Int,Float64,Float64,Float64},Float64}(); const EN
 function engv(layer, n, s, gp, g)
     key = (layer, n, s, gp, g)
     v = lock(() -> get(ENGV, key, NaN), ENGL); isnan(v) || return v
-    v = eng_min(n, s, layer == :weak ? 1e-4 : 0.3, gp, g, g)[1]
-    lock(() -> (ENGV[key] = v), ENGL); v
+    t0 = time(); v = eng_min(n, s, layer == :weak ? 1e-4 : 0.3, gp, g, g)[1]
+    lock(ENGL) do
+        ENGV[key] = v
+        open(PROGRESS, "a") do io; @printf(io, "%s %5d  %s n=%d s=%.3g Γφt=%.3g γt=%.3g  %.1f s\n", Libc.strftime("%T", time()), length(ENGV), key[1], n, s, gp, g, time() - t0); end
+    end
+    v
 end
+const PROGRESS = joinpath(ROOT, ".runlogs", "q1227_progress.log"); isfile(PROGRESS) && rm(PROGRESS)
 tasks = [(layer, N, gp, g) for layer in (:weak, :b03) for N in NBARS for gp in xs for g in GH1 if !(layer == :weak && g == 0)]
 tasks = tasks[sortperm([-(t[2] * (t[1] == :b03 ? 1.1 : 1.0) + 0.1 * log10(t[3])) for t in tasks])]
 println("Q1 engine tasks: $(length(tasks)) grid points × caps")
+# Q1227_REUSE_Q1=1: prefill the engine cache from data/1227/q1_state_values.csv (written by this cell, full precision);
+# the task loop below is unchanged and computes only values that are missing.
+if get(ENV, "Q1227_REUSE_Q1", "0") == "1" && isfile(joinpath(DATA_DIR, "q1_state_values.csv"))
+    for l in readlines(joinpath(DATA_DIR, "q1_state_values.csv"))[2:end]
+        c = strip.(split(l, ','), '"'); startswith(c[8], "engine") || continue
+        ENGV[(Symbol(c[1]), parse(Int, c[2]), parse(Float64, c[3]), parse(Float64, c[5]), parse(Float64, c[6]))] = parse(Float64, c[7])
+    end
+    println("reusing $(length(ENGV)) engine values from data/1227/q1_state_values.csv (file time $(Libc.strftime("%F %T", mtime(joinpath(DATA_DIR, "q1_state_values.csv")))))")
+end
 clear_ro!()
 LOCAL = Dict()
 t = @elapsed lres = tmap(tasks) do tk
@@ -302,7 +319,7 @@ t = @elapsed lres = tmap(tasks) do tk
 end
 for (tk, r) in zip(tasks, lres); LOCAL[tk] = r; end
 for (k, v) in ENGV; V[k] = (v, k[1] == :weak ? "engine b=1e-4" : "engine b=0.3"); end
-@printf("engine: %d runs in %.0f s\n", length(ENGV), t)
+@printf("engine: %d values (%d computed in this run) in %.0f s\n", length(ENGV), isfile(PROGRESS) ? countlines(PROGRESS) : 0, t)
 clear_ro!()
 println("engine (b = 1e-4) vs Eq. (14b) for Fock states with heating + dephasing, and vs Eq. (6)/(14c) on the edges:")
 for (n, gp, g) in ((0, 0.1, 0.1), (2, 1.0, 0.3), (5, 0.01, 1.0), (10, 3.0, 0.5))
@@ -671,7 +688,7 @@ for e in GEXP
     println("   choice differs at $(length(dif)) / $(length(sel)) round lengths", isempty(dif) ? "" : @sprintf(" (t from %.3g to %.3g ms)", dif[1][2], dif[end][2]))
 end
 # schedule under Gaussian noise (reference schedule): Fock exact over the full range, squeezed up to the cap
-qtabG(e, st, F, tt) = st[2] == 0 ? qG_fock(e, st[1], F, tt) : (F == 1.0 ? logi(TGG[e.id], [QG[(e.id, st, it)] for it in eachindex(TGG[e.id])], tt) : Inf)
+qtabG(e, st, F, tt) = st[2] == 0 ? qG_fock(e, st[1], F, tt) : ((F == 1.0 || st[1] == 0) ? logi(TGG[e.id], [QG[(e.id, st, it)] for it in eachindex(TGG[e.id])], tt) : Inf)
 G2ROWS = []
 for e in GEXP, F in (1.0, 0.99), T in TS
     bM = Q2D[(e.id, REF_SCHED, F, T)]
@@ -729,7 +746,7 @@ let
         ax[1].annotate(lbl, (gp, y), xytext=(4, 3), textcoords="offset points", fontsize=6.2)
     end
     hs = [PyPlot.matplotlib.patches.Patch(color=TYPECOL[t], alpha=0.55, label=t) for t in TYPES]
-    ax[1].legend(handles=hs, loc="upper left", fontsize=5.8, title="best at \$\\bar N = $Nm\$, \$b\\to0\$", title_fontsize=6.0, framealpha=0.9, frameon=true)
+    ax[1].legend(handles=hs, loc="lower left", bbox_to_anchor=(0.0, 1.01), ncol=2, fontsize=5.8, title="best state at \$\\bar N = $Nm\$, \$b\\to0\$ (numbers: gain over best Fock)", title_fontsize=6.0, borderaxespad=0.2)
     # (b) optimal rounds from Eq. (12): m_opt(Y, d)
     Ys = 10 .^ range(-1, 3.5, length=220); Ds = 10 .^ range(-2.3, 0.7, length=160)
     mopt(Y, d) = (ms = unique(max.(1, [1, floor(Int, Y / (ystar_dead(d) + d)), ceil(Int, Y / (ystar_dead(d) + d))])); ms[argmin([var_dead(m, Y, d) for m in ms])])
@@ -740,12 +757,13 @@ let
     for (k, e) in enumerate(EXPS)
         dd = ΓL(e) * tdead(0, REF_SCHED); yv = [ΓL(e) * T for T in TS]
         ax[2].plot(yv, fill(dd, length(yv)), EMK[e.id] * "-", color=COLORS[k], mfc="white", ms=4.5, lw=0.9, label=e.id)
-        for (T, y) in zip(TS, yv); ax[2].annotate(string(Q2D[(e.id, REF_SCHED, 1.0, T)].m), (y, dd), xytext=(0, 4), textcoords="offset points", fontsize=5.3, ha="center", color=COLORS[k]); end
+        for (T, y) in zip(TS, yv); ax[2].annotate(string(Q2D[(e.id, REF_SCHED, 1.0, T)].m), (y, dd), xytext=(0, 5), textcoords="offset points", fontsize=5.3, ha="center", color=COLORS[k], bbox=Dict("boxstyle" => "round,pad=0.1", "fc" => "white", "ec" => "none", "alpha" => 0.8)); end
     end
     ax[2].set_xscale("log"); ax[2].set_yscale("log"); ax[2].grid(false)
     ax[2].set_xlabel(L"budget $Y=\Gamma_L T$"); ax[2].set_ylabel(L"dead time $d=\Gamma_L t_d$")
-    ax[2].legend(loc="upper left", fontsize=5.8, title="numbers: best \$m\$", title_fontsize=6.0)
-    panel_labels!(ax; x=-0.2); fig.tight_layout(); save_paper(fig, "new_experiment_map")
+    ax[2].set_xlim(0.1, 6e3)
+    ax[2].legend(loc="lower left", bbox_to_anchor=(0.0, 1.01), ncol=4, fontsize=5.8, title="reference schedule; numbers: best \$m\$; grey: Eq. (12) \$m_{opt}\$", title_fontsize=6.0, borderaxespad=0.2)
+    panel_labels!(ax; x=-0.2, y=1.13); fig.tight_layout(); save_paper(fig, "new_experiment_map")
 end
 
 # %%
@@ -762,7 +780,7 @@ let
     ax[1].plot([], [], "k-", label=L"Fock $n=\bar N$"); ax[1].plot([], [], "k--", label=L"squeezed vacuum $\sinh^2r=\bar N$")
     ax[1].set_xlabel(L"$\Gamma_\phi t$ ($\gamma=0$, $b\to0$)"); ax[1].set_ylabel("min QCRB"); ax[1].legend(fontsize=5.8, loc="upper left", ncol=2)
     ax[2].plot([], [], "ko--", ms=2.5, lw=0.9, label=L"$\gamma t=0.1$ (engine)")
-    ax[2].set_xlabel(L"$\Gamma_\phi t$ ($b\to0$)"); ax[2].set_ylabel("gain over best Fock state"); ax[2].set_yscale("log"); ax[2].legend(fontsize=5.8, loc="upper right")
+    ax[2].set_xlabel(L"$\Gamma_\phi t$ ($b\to0$)"); ax[2].set_ylabel("gain over best Fock state"); ax[2].set_ylim(0.9, nothing); ax[2].legend(fontsize=5.8, loc="upper right")
     panel_labels!(ax); fig.tight_layout(); save_paper(fig, "new_equal_energy")
 end
 
@@ -784,8 +802,9 @@ let
     ax[1].plot([], [], "k-", label=L"$F=1$"); ax[1].plot([], [], "k--", label=L"$F=0.98$")
     ax[1].set_xlabel(L"budget $T$ (ms)"); ax[1].set_ylabel("gain over one exposure"); ax[1].set_yscale("log"); ax[1].legend(fontsize=5.8, loc="upper left", ncol=2)
     ax[2].plot([], [], "k-", label="fast schedule"); ax[2].plot([], [], "k:", label="slow schedule"); ax[2].plot([], [], "k-", lw=0.6, alpha=0.5, label=L"natural round $x^*/\Gamma_L$")
-    ax[2].set_xlabel(L"budget $T$ (ms)"); ax[2].set_ylabel(L"optimal round $t_{sig}^*$ (ms)"); ax[2].legend(fontsize=5.8, loc="lower right")
-    panel_labels!(ax); fig.tight_layout(); save_paper(fig, "new_schedule_experiments")
+    ax[2].set_xlabel(L"budget $T$ (ms)"); ax[2].set_ylabel(L"optimal round $t_{sig}^*$ (ms)"); ax[2].legend(fontsize=5.8, loc="lower left", bbox_to_anchor=(0.0, 1.01), ncol=3, borderaxespad=0.2)
+    ax[1].legend(fontsize=5.8, loc="lower left", bbox_to_anchor=(0.0, 1.01), ncol=6, borderaxespad=0.2, columnspacing=0.8, handlelength=1.6)
+    panel_labels!(ax; y=1.12); fig.tight_layout(); save_paper(fig, "new_schedule_experiments")
 end
 
 # %%
@@ -806,7 +825,7 @@ let
     nn = range(0, 5.3, length=50); Xn = sum(e.Gp * tnat(e) for e in EXPS) / length(EXPS)
     ax[2].semilogy(nn, sqrt.(Xn ./ (40 .* (nn .+ 1))), "k-", lw=0.8, label=L"$X=40b^2(n+1)$")
     ax[2].plot([], [], "ko", ms=4, label="1 %"); ax[2].plot([], [], "ko", mfc="white", ms=4, label="10 %")
-    ax[2].set_xlabel(L"Fock number $n$"); ax[2].set_ylabel("signal where closed form fails"); ax[2].legend(fontsize=5.6, loc="upper right", ncol=2)
+    ax[2].set_xlabel(L"Fock number $n$"); ax[2].set_ylabel("signal where closed form fails"); ax[2].legend(fontsize=5.6, loc="lower left", ncol=3)
     panel_labels!(ax); fig.tight_layout(); save_paper(fig, "new_validity_experiments")
 end
 
@@ -815,7 +834,7 @@ let
     fig, ax = subplots(1, 2, figsize=W2)
     u = 10 .^ range(-2, 1, length=200)
     ax[1].loglog(u, [1 / f(2x)^2 for x in u], "-", color=COLORS[1], label=L"Markov, $1/f(2t/T_2)^2$")
-    ax[1].loglog(u, [1 / h0(sqrt(2) * x, 0.0)^2 for x in u], "--", color=COLORS[2], label=L"Gaussian, $1/h_0(\sqrt2\,t/T_2)^2$")
+    ax[1].loglog(u, [1 / h0(sqrt(2) * x, 0.0)^2 for x in u], "--", color=COLORS[2], label=L"Gaussian, $1/h_0(\sqrt{2}\,t/T_2)^2$")
     ax[1].set_xlabel(L"round length $t/T_2$"); ax[1].set_ylabel("QCRB penalty (number-diagonal states)"); ax[1].legend(fontsize=6, loc="upper left")
     for (k, e) in enumerate(GEXP)
         g = [r for r in GROWS if r[1] == e.id]
