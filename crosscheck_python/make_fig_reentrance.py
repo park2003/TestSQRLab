@@ -63,9 +63,6 @@ for k, a in enumerate(ax):
     a.set_xscale("log"); a.set_yscale("log"); a.grid(False)
     a.set_xlabel(r"dephasing $\Gamma_\phi t_{sig}$")
     a.set_ylabel(r"hot bath $\Gamma_h t_{sig}=\Gamma_c t_{sig}$")
-    # signal-induced heating of the strong-dephasing limit, Gamma_beta t = 4 b^2/(Gamma_phi t), equal to the bath heating
-    xx = np.array([4.0, gps[-1]])
-    a.plot(xx, 4 * B ** 2 / xx, color="w", ls="--", lw=0.9)
     for gx, lab in MARKS:
         a.plot(gx, MARK_GH, "o", ms=9, mfc="w", mec="k", mew=0.8, clip_on=False, zorder=5)
         a.text(gx, MARK_GH, lab, ha="center", va="center", fontsize=6.5, fontweight="bold", zorder=6, clip_on=False)
