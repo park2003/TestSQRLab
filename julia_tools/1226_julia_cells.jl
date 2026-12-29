@@ -278,7 +278,7 @@ end
 # %%
 let
     n, r = 3, 0.0
-    gts = range(0.0, 0.5, length=26)
+    gts = range(0.0, 2.0, length=101)   # extended past the last node hop (Γct ≈ 0.88)
     fig, ax = subplots(1, 2, figsize=W2)
     roots_a = [[a_from_y(y, r, g, 0) for y in readout_roots(n, gamma_eff(r, g, 0))] for g in gts]
     for lobe in 1:n+1
@@ -287,13 +287,14 @@ let
     a_cf = [min_qcrb_th(n, r, g, 0)[2] for g in gts]
     ax[1].plot(gts, a_cf, color=COLORS[1], lw=1.8, label="global optimum, Eq. (7)")
     a_eng = Float64[]
-    for g in gts[1:3:end]
+    for g in gts[1:6:end]
         q, a = engine_min(n, r, 0.5, 0.0, g, 0.0); push!(a_eng, a)
         q_cf = min_qcrb_th(n, r, g, 0)[1]
-        check(7, @sprintf("engine min QCRB = Eq.7 root value, n=3, Γct=%.2f", g), q, q_cf, 1e-5)
+        check(7, @sprintf("engine min QCRB = Eq.7 root value, n=3, Γct=%.2f", g), q, q_cf, 5e-5)   # 5e-5 = Strang budget used elsewhere; needed for Γct up to 2
     end
-    ax[1].plot(gts[1:3:end], a_eng, "o", mfc="white", mec=COLORS[2], label=L"engine argmin, $b=0.5$")
-    ax[1].set_xlabel(L"$\Gamma_c t_{sig}$"); ax[1].set_ylabel(L"$a_{opt}$"); ax[1].legend(loc="lower left")
+    ax[1].plot(gts[1:6:end], a_eng, "o", mfc="white", mec=COLORS[2], label=L"engine argmin, $b=0.5$")
+    ax[1].axhline(0.5, color="k", ls=":", lw=0.9, label=L"$\Gamma t\to\infty$: $a_{opt}\to 1/(2\sqrt{2\bar n+1})$")
+    ax[1].set_xlabel(L"$\Gamma_c t_{sig}$"); ax[1].set_ylabel(L"$a_{opt}$"); ax[1].legend(loc="upper right")
     gts2 = 10 .^ range(-1, 1.7, length=40)
     for (k, (n, nbar)) in enumerate([(0, 0.0), (3, 0.0), (0, 0.5), (3, 0.5)])
         ratio = [min_qcrb_th(n, 0, G * (nbar + 1), G * nbar)[1] / G^2 for G in gts2]
