@@ -439,11 +439,15 @@ let
             check(11, "T²f²/QCRB_0 FAILS as expected: $lab (deviation > 5%)", Float64(worst > 0.05), 1.0, 0; rel=false)
         end
         short = ["vacuum, cooling", "Fock 3, weak deph.", L"vacuum, cool. + deph. ($\Gamma_L$)", "Fock 1, cooling", L"sq. vacuum $r=0.5$, cooling", L"vacuum, $\bar n=0.5$"][k]
-        ax.plot(YT, ratios, "o" * (holds ? "-" : "--"), color=COLORS[k], ms=3.5, lw=holds ? 2.4 - 0.6k : 1.3, label=short)
+        YG = range(0.01, 4.0, length=400)   # continuous Eq. (6) curve resolves the Fock-1 lobe-hop cusp at Γ_L T ≈ 0.50
+        cf = holds ? ones(length(YG)) : [(rr = rates(Y); min_qcrb_th(n, r, rr[2], rr[3])[1] / (Q0(n, r) / f(sum(rr .* (1, 1, -1)))^2)) for Y in YG]
+        ax.plot(YG, cf, holds ? "-" : "--", color=COLORS[k], lw=holds ? 2.4 - 0.6k : 1.3, label=short)
+        ax.plot(YT, ratios, "o", color=COLORS[k], ms=3.5, mfc="white", mec=COLORS[k])
     end
+    ax.annotate(L"lobe hop, $a_{opt}$: 1.03$\to$0.31", xy=(0.499, 4.337), xytext=(1.15, 4.15), fontsize=6.3, arrowprops=Dict("arrowstyle"=>"->", "lw"=>0.6, "color"=>"0.3"))
     ax.axhline(1, color="k", lw=0.7); ax.set_xlabel(L"total noise $\Gamma_L T$"); ax.set_ylabel(L"engine $/\,[\mathrm{QCRB}_0/f^2]$")
     ax.legend(loc="lower center", bbox_to_anchor=(0.5, 1.0), ncol=2, fontsize=6.3, columnspacing=1.0, handlelength=1.8,
-              title="solid: Eq. (11) holds;  dashed: envelope depends on T", title_fontsize=6.5)
+              title="solid: Eq. (11) holds;  dashed: envelope depends on T (Eq. (6));  markers: engine", title_fontsize=6.3)
     fig.tight_layout(); save_fig(fig, "eq11_condition")
 end
 
