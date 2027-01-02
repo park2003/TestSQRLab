@@ -93,10 +93,11 @@ draw_P4()
 # Table IV values; dots: the engine maximum; dashed: the leaky law ($\kappa\to0$).
 
 # %%
-rowsT4 = [("\$\\Gamma_\\phi t=0.1,\\ b=0.03\$", 0.03, 0.1, 0.0, 0.0, 70, ((9.11, 35), (7.60, 18), (6.37, 12))),
+rowsT4 = [("\$\\Gamma_\\phi t=0.1,\\ b=0.001\$ (reference)", 0.001, 0.1, 0.0, 0.0, 70, nothing),
+          ("\$\\Gamma_\\phi t=0.1,\\ b=0.03\$", 0.03, 0.1, 0.0, 0.0, 70, ((9.11, 35), (7.60, 18), (6.37, 12))),
           ("\$\\Gamma_\\phi t=0.1,\\ b=0.1\$", 0.1, 0.1, 0.0, 0.0, 70, ((6.42, 18), (4.92, 8), (3.88, 8))),
-          ("\$\\Gamma_\\phi t=0.1,\\ b=0.2\$", 0.2, 0.1, 0.0, 0.0, 30, ((4.93, 8), (3.59, 5), (2.93, 5))),
-          ("1104 ratios, \$\\Gamma_\\phi t=0.05,\\ b=0.05\$", 0.05, 0.05, 0.05 * 50 / 365, 0.05 * 10 / 365, 70, ((11.4, 25), (6.37, 12), (3.56, 8)))]
+          ("\$\\Gamma_\\phi t=0.1,\\ b=0.2\$", 0.2, 0.1, 0.0, 0.0, 30, ((4.93, 8), (3.59, 5), (2.93, 5)))]
+# (the old 1104-rates row with cooling + heating was dropped: its deviation is thermal, not finite-force)
 jobsT4 = [(r, n, m) for r in eachindex(rowsT4) for n in (0, 1, 3) for m in 1:rowsT4[r][6]]
 jobsT4 = jobsT4[sortperm([-rowsT4[j[1]][2] * j[3] for j in jobsT4])]
 t = @elapsed vT4 = tmap(j -> (r = rowsT4[j[1]]; Q(j[2], j[3] * r[2], j[3] * r[3], j[3] * r[4], j[3] * r[5])), jobsT4)
@@ -106,6 +107,7 @@ write_csv("fig_T4_engine.csv", ["row", "b", "Gphi_t", "Gc_t", "Gh_t", "n", "m", 
                 for (r, n, m) in jobsT4]))
 @printf("%d engine runs in %.0f s\n", length(jobsT4), t)
 for (r, row) in enumerate(rowsT4), (j, n) in enumerate((0, 1, 3))
+    row[7] === nothing && continue
     Rs = [m * QT4[(r, n, 1)] / QT4[(r, n, m)] for m in 1:row[6]]; k = argmax(Rs)
     @printf("  row %d n=%d: engine R_max = %.2f at m = %d   (draft %.2f at m = %d, scanned on a coarse m grid)\n", r, n, Rs[k], k, row[7][j]...)
 end
@@ -122,7 +124,7 @@ function draw_T4()
             m = parse.(Int, getindex.(sel, 7)); R = parse.(Float64, getindex.(sel, 9)); p = sortperm(m); m, R = m[p], R[p]
             k = argmax(R)
             ax.plot(m, R, color=NCOL[[1, 2, 4][j]], lw=1.4, label="engine, \$n=$n\$"); ax.plot(m[k], R[k], "o", color=NCOL[[1, 2, 4][j]], ms=4)
-            ax.plot(row[7][j][2], row[7][j][1], "x", color="k", ms=5, mew=1.0)
+            row[7] === nothing || ax.plot(row[7][j][2], row[7][j][1], "x", color="k", ms=5, mew=1.0)
         end
         ax.axhline(1, color=COLORS[6], lw=0.7)
         ax.text(0.03, 0.95, row[1], transform=ax.transAxes, ha="left", va="top", fontsize=7)
